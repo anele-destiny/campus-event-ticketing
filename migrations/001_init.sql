@@ -35,7 +35,7 @@ CREATE TABLE registrations (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   event_id      UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
   user_id       UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  ticket_code   VARCHAR(40) NOT NULL UNIQUE,
+  ticket_code   VARCHAR(128) NOT NULL UNIQUE,
   qr_token      VARCHAR(128) NOT NULL UNIQUE,
   status        VARCHAR(20) NOT NULL DEFAULT 'confirmed'
                   CHECK (status IN ('confirmed', 'cancelled')),
