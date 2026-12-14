@@ -9,7 +9,7 @@ export const bookEventTicket = async ({ eventId, userId }) => {
   try {
     await client.query('BEGIN');
 
-    // 1. Check if user already has an active registration
+    // Check if user already has an active registration
     const existingReg = await client.query(
       'SELECT id, status FROM registrations WHERE event_id = $1 AND user_id = $2 FOR UPDATE',
       [eventId, userId]
@@ -21,7 +21,7 @@ export const bookEventTicket = async ({ eventId, userId }) => {
       throw err;
     }
 
-    // 2. Atomically reserve 1 seat only if event is published and has remaining capacity
+    // Atomically reserve 1 seat only if event is published and has remaining capacity
     const eventRes = await client.query(
       `UPDATE events
        SET booked_count = booked_count + 1
@@ -41,7 +41,7 @@ export const bookEventTicket = async ({ eventId, userId }) => {
     const event = eventRes.rows[0];
     const { ticketCode, qrToken, qrDataUrl } = await generateTicketCredentials();
 
-    // 3. Insert new registration or reactivate a previously cancelled one
+    // Insert new registration or reactivate a previously cancelled one
     let registration;
     if (existingReg.rows.length > 0) {
       const reactivated = await client.query(
@@ -75,7 +75,7 @@ export const bookEventTicket = async ({ eventId, userId }) => {
     client.release();
   }
 
-  // 4. Send confirmation email via Resend after transaction commits
+  // Send confirmation email via Resend after transaction commits
   try {
     await sendRegistrationEmail({
       to: bookingPayload.user.email,
